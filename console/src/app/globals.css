@@ -1,0 +1,203 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   Kosmoy Zig AI Gateway design tokens — dark-only, single source of truth.
+   Black-and-white identity: true-black canvas, graphite depths, white accent,
+   semantic color only for genuine system status (2–5% of any screen).
+   ============================================================================ */
+
+:root {
+  color-scheme: dark;
+
+  /* ~4 perceptual black depths:
+     canvas (pure black) → near-black workspace → lighter graphite interactive
+     → strongest graphite floating. Surfaces appear only where they
+     communicate hierarchy or interaction; content lives on the black canvas. */
+  --background: #000000;
+  --surface-1: #080808;
+  --surface-2: #111111;
+  --surface-3: #1a1a1a;
+  /* Hover/selected wash: a faint white tint, visible on pure black without
+     turning surfaces gray. */
+  --surface-hover: rgba(255, 255, 255, 0.06);
+  --surface-pressed: rgba(255, 255, 255, 0.1);
+
+  /* Border hierarchy: hairline / subtle structural / interactive / focused. */
+  --border-hairline: rgba(255, 255, 255, 0.05);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-visible: rgba(255, 255, 255, 0.16);
+  --border-focused: rgba(255, 255, 255, 0.6);
+
+  --text-primary: rgba(255, 255, 255, 0.97);
+  --text-secondary: rgba(255, 255, 255, 0.68);
+  --text-tertiary: rgba(255, 255, 255, 0.5);
+  --text-disabled: rgba(255, 255, 255, 0.28);
+
+  /* Radius scale — 6 / 8 / 10 px only. Controls 6, surfaces 8, floating 10. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+
+  /* Semantic status colors — genuine system states only, never alone:
+     the Status component stays readable via glyph + word without color. */
+  --status-ok: rgba(52, 211, 153, 0.8);
+  --status-warn: rgba(251, 191, 36, 0.8);
+  --status-error: rgba(248, 113, 113, 0.8);
+  --status-off: rgba(255, 255, 255, 0.25);
+
+  /* Overlay + translucent floating surfaces (dialogs, palette, popovers,
+     sticky headers). Most surfaces stay black and solid. */
+  --overlay: rgba(0, 0, 0, 0.55);
+  --glass: rgba(10, 10, 10, 0.85);
+}
+
+/* Map tokens into Tailwind v4 utilities:
+   bg-background, bg-surface-1|2|3, border-hairline|subtle|visible|focused,
+   text-primary|secondary|tertiary|disabled, font-mono, rounded-sm|md|lg. */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-pressed: var(--surface-pressed);
+  --color-border-hairline: var(--border-hairline);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-visible: var(--border-visible);
+  --color-border-focused: var(--border-focused);
+  --color-hairline: var(--border-hairline);
+  --color-subtle: var(--border-subtle);
+  --color-visible: var(--border-visible);
+  --color-focused: var(--border-focused);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-tertiary: var(--text-tertiary);
+  --color-disabled: var(--text-disabled);
+
+  --color-status-ok: var(--status-ok);
+  --color-status-warn: var(--status-warn);
+  --color-status-error: var(--status-error);
+  --color-status-off: var(--status-off);
+  --color-overlay: var(--overlay);
+  --color-glass: var(--glass);
+
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "SF Pro",
+    Inter, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", SFMono-Regular,
+    Menlo, monospace;
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-lg);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* Obvious, consistent focus: a white outline offset from the control. */
+:focus-visible {
+  outline: 1px solid var(--border-focused);
+  outline-offset: 2px;
+}
+
+/* Quiet graphite scrollbars — a precise-instrument detail. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-visible) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-visible);
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ============================================================================
+   Motion. Physical, immediate, quiet: hover 80–120ms, press immediate,
+   UI change 120–180ms, floating surfaces 180–240ms. No bounce. Entrances
+   originate from the trigger; menus/popovers scale from the trigger origin.
+   ============================================================================ */
+
+@keyframes zz-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes zz-pop {
+  from { opacity: 0; transform: translateY(-2px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes zz-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes zz-scale {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Reduced motion: short cross-fades only, never spatial movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Reduced transparency: floating surfaces go near-opaque, blur is dropped,
+   and marked translucent surfaces become solid. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: rgba(12, 12, 12, 0.98);
+    --overlay: rgba(0, 0, 0, 0.62);
+  }
+  *,
+  *::before,
+  *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  [data-surface="translucent"] {
+    background-color: var(--surface-1) !important;
+  }
+}
+
+/* Increased contrast: borders and text step up one grade. */
+@media (prefers-contrast: more) {
+  :root {
+    --border-subtle: rgba(255, 255, 255, 0.14);
+    --border-visible: rgba(255, 255, 255, 0.26);
+    --text-secondary: rgba(255, 255, 255, 0.78);
+    --text-tertiary: rgba(255, 255, 255, 0.58);
+  }
+}

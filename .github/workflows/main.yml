@@ -1,0 +1,44 @@
+name: main
+
+# Pushes to main and `vX.Y.Z` tags run the gateway, control-plane, console,
+# mock-provider and openapi workflows from here; pull requests run each of them
+# directly. No container image is published by CI: the compose stack builds its
+# images from the checkout.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: main-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gateway:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/gateway.yml
+
+  control-plane:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/control-plane.yml
+
+  console:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/console.yml
+
+  mock-provider:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/mock-provider.yml
+
+  openapi:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/openapi.yml

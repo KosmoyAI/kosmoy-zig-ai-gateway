@@ -1,0 +1,39 @@
+Kosmoy Zig AI Gateway
+Copyright 2026 Libeccio Ventures S.r.l., doing business as Kosmoy
+
+This product includes software developed by Kosmoy (https://www.kosmoy.com/).
+
+Licensed under the Apache License, Version 2.0. See the LICENSE file.
+
+--------------------------------------------------------------------------------
+Third-party software
+--------------------------------------------------------------------------------
+
+The benchmark mock binary statically includes the Go standard library and runtime
+(https://go.dev/), copyright The Go Authors, under the BSD 3-Clause License.
+The complete license accompanies the mock image at /licenses/go/LICENSE.
+
+The gateway binary statically includes:
+
+  The Zig standard library and compiler runtime (https://ziglang.org/)
+  Copyright (c) Zig contributors. Licensed under the MIT License.
+
+The gateway binary dynamically links libcurl (https://curl.se/), distributed
+under the curl license, an MIT/X-style license, and the GNU C library,
+distributed under the GNU Lesser General Public License, version 2.1.
+
+The console's production bundle includes caniuse-lite
+(https://github.com/browserslist/caniuse-lite), licensed under the Creative
+Commons Attribution 4.0 International License (CC-BY-4.0), with data from
+Can I use (https://caniuse.com/).
+
+The console image can include the sharp-libvips binaries
+(https://github.com/lovell/sharp-libvips), distributed as separately
+replaceable shared libraries under the GNU Lesser General Public License,
+version 3.0 or later; their source is available at that address.
+
+The container images built from this repository also bundle other third-party
+packages: Python packages for the control plane (control-plane/uv.lock), npm
+packages for the console (console/package-lock.json) and the packages of each
+image's base operating system. Each is distributed under its own license,
+which is retained inside the image.

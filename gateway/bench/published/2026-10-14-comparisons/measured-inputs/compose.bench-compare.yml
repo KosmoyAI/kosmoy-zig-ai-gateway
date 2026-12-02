@@ -1,0 +1,21 @@
+# Equal resource ceilings for the three proxies; use only for this experiment.
+# The mock and generator share the host, so this is not dedicated-core isolation.
+services:
+  gateway:
+    cpus: 4
+    mem_limit: 4g
+    environment:
+      KOSMOY_GATEWAY_REACTORS: "4"
+      KOSMOY_GATEWAY_PREPARATION_WORKERS: "4"
+      KOSMOY_GATEWAY_ISOLATION_ACTIVE_CAP: "128"
+      KOSMOY_GATEWAY_INLINE_PREPARE_THRESHOLD: "8192"
+  litellm:
+    cpus: 4
+    mem_limit: 4g
+    environment:
+      LITELLM_WORKERS: "4"
+  bifrost:
+    cpus: 4
+    mem_limit: 4g
+    environment:
+      GOMAXPROCS: "4"

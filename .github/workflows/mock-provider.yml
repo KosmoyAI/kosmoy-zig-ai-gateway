@@ -1,0 +1,42 @@
+name: mock-provider
+
+# Pull requests run this workflow directly; pushes to main and release tags run
+# it through main.yml.
+
+on:
+  pull_request:
+    paths: ["mock-provider/**", ".github/workflows/mock-provider.yml"]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mock-provider-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mock-provider
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Go version of the mock-provider image
+        id: go
+        run: |
+          version="$(sed -n 's|^FROM golang:\([0-9][0-9.]*\).*|\1|p' Dockerfile)"
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: ${{ steps.go.outputs.version }}
+          cache: false # standard library only, nothing to cache
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: CGO_ENABLED=0 go build ./...

@@ -1,0 +1,34 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /console
+    schedule:
+      interval: weekly
+    # Minor and patch updates arrive as one pull request; every major update
+    # gets its own, so a breaking upgrade never hides inside the batch.
+    groups:
+      console-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+  - package-ecosystem: uv
+    directory: /control-plane
+    schedule:
+      interval: weekly
+  - package-ecosystem: gomod
+    directory: /mock-provider
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directories: [/gateway, /control-plane, /console, /mock-provider, /gateway/bench]
+    schedule:
+      interval: weekly
+  # compose.yml and compose.dev.yml: PostgreSQL and the LiteLLM and Bifrost
+  # benchmark proxies.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly

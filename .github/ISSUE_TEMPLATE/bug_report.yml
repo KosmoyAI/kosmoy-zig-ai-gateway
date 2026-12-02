@@ -1,0 +1,54 @@
+name: Bug report
+description: Something does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This experiment is unsupported. No security-report responses or security fixes are provided; see SECURITY.md. Never include live credentials or sensitive data.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - gateway
+        - control plane
+        - console
+        - mock provider
+        - compose stack / scripts
+        - benchmark
+        - documentation
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Commit SHA or image tag.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Commands, requests and configuration (remove every secret).
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS and kernel, CPU architecture, Docker version or native build, provider type.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant output from the gateway or control plane (remove every secret).
+      render: text

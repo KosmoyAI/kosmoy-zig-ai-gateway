@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions, ideas and benchmark results
+    url: https://github.com/KosmoyAI/kosmoy-zig-ai-gateway/discussions
+    about: Ask and discuss in GitHub Discussions.
+  - name: Unsupported security policy
+    url: https://github.com/KosmoyAI/kosmoy-zig-ai-gateway/blob/main/SECURITY.md
+    about: No security-report responses or security fixes are provided for this experiment.

@@ -1,0 +1,17 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials
+credentials.*
+secrets
+secrets.*
+.direnv
+.idea
+.vscode
+.next
+node_modules
+npm-debug.log

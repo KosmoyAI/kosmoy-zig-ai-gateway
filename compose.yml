@@ -1,0 +1,235 @@
+# The local full stack: PostgreSQL, the FastAPI control plane, the Zig gateway
+# and the Next.js console. The `bench` profile adds the benchmark's services:
+# the Go mock provider (built here) and the LiteLLM and Bifrost proxies.
+#
+#   make up          build the images from this checkout when missing, then start
+#   make up-source   rebuild every image from this checkout, then start
+#
+# Every stack service declares a local image name and a build context; no
+# stack image is pulled from a registry. `make dev` (compose.dev.yml) swaps the
+# control plane for a hot-reloading build and publishes PostgreSQL on
+# 127.0.0.1:5432.
+
+name: kosmoy-zig-ai-gateway
+
+services:
+  postgres:
+    image: kosmoy-zig-ai-gateway/postgres:local
+    build:
+      context: .
+      dockerfile: postgres/Dockerfile
+    environment:
+      POSTGRES_DB: kosmoy
+      POSTGRES_USER: kosmoy
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kosmoy -d kosmoy"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  control-plane:
+    image: kosmoy-zig-ai-gateway/control-plane:local
+    build:
+      context: .
+      dockerfile: control-plane/Dockerfile
+    environment:
+      KOSMOY_CONTROL_PLANE_DATABASE_URL: postgresql+asyncpg://kosmoy@postgres:5432/kosmoy
+      KOSMOY_CONTROL_PLANE_JWT_SECRET: ${KOSMOY_JWT_SECRET:?KOSMOY_JWT_SECRET is not set. Run make env to create .env}
+      KOSMOY_CONTROL_PLANE_GATEWAY_KEY_SECRET: ${KOSMOY_GATEWAY_KEY_SECRET:?KOSMOY_GATEWAY_KEY_SECRET is not set. Run make env to create .env or add it to an existing one}
+      KOSMOY_CONTROL_PLANE_ENCRYPTION_KEY: ${KOSMOY_ENCRYPTION_KEY:?KOSMOY_ENCRYPTION_KEY is not set. Run make env to create .env}
+      KOSMOY_CONTROL_PLANE_RUNTIME_SYNC_TOKEN: ${KOSMOY_RUNTIME_SYNC_TOKEN:?KOSMOY_RUNTIME_SYNC_TOKEN is not set. Run make env to create .env}
+      KOSMOY_CONTROL_PLANE_BOOTSTRAP_PASSWORD: ${KOSMOY_ADMIN_PASSWORD:?KOSMOY_ADMIN_PASSWORD is not set. Run make env to create .env}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${CONTROL_PLANE_PORT:-8081}:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health/ready')"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
+      start_period: 5s
+
+  gateway:
+    image: kosmoy-zig-ai-gateway/gateway:local
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    restart: unless-stopped
+    # Docker's default of 1024 descriptors caps the gateway at about 500
+    # concurrent requests (one downstream and one upstream socket each).
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    environment:
+      KOSMOY_GATEWAY_PORT: "8080"
+      KOSMOY_GATEWAY_REACTORS: ${KOSMOY_GATEWAY_REACTORS:-4}
+      KOSMOY_GATEWAY_PREPARATION_WORKERS: ${KOSMOY_GATEWAY_PREPARATION_WORKERS:-4}
+      KOSMOY_GATEWAY_ISOLATION_ACTIVE_CAP: ${KOSMOY_GATEWAY_ISOLATION_ACTIVE_CAP:-128}
+      KOSMOY_GATEWAY_INLINE_PREPARE_THRESHOLD: ${KOSMOY_GATEWAY_INLINE_PREPARE_THRESHOLD:-8192}
+      # The gateway verifies API keys with the gateway key secret only; the
+      # session secret (KOSMOY_JWT_SECRET) never reaches it.
+      KOSMOY_GATEWAY_JWT_SECRET: ${KOSMOY_GATEWAY_KEY_SECRET:?KOSMOY_GATEWAY_KEY_SECRET is not set. Run make env to create .env or add it to an existing one}
+      KOSMOY_GATEWAY_RUNTIME_SNAPSHOT_URL: http://control-plane:8081/internal/v1/runtime-snapshot
+      KOSMOY_GATEWAY_RUNTIME_EVENTS_URL: http://control-plane:8081/internal/v1/runtime-events
+      KOSMOY_GATEWAY_RUNTIME_SYNC_TOKEN: ${KOSMOY_RUNTIME_SYNC_TOKEN:?KOSMOY_RUNTIME_SYNC_TOKEN is not set. Run make env to create .env}
+      KOSMOY_GATEWAY_USAGE_URL: http://control-plane:8081/internal/v1/usage-events
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      control-plane:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/status"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+
+  console:
+    image: kosmoy-zig-ai-gateway/console:local
+    build:
+      context: .
+      dockerfile: console/Dockerfile
+    environment:
+      KOSMOY_API_ORIGIN: http://control-plane:8081
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${CONSOLE_PORT:-3000}:3000"
+    depends_on:
+      control-plane:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  # LiteLLM proxy for `make bench-vs-litellm`: the same provider, model and key
+  # as the seeded bench resources, from a config scripts/bench.py writes to
+  # .bench/ for the run. Only started under `--profile bench`; the run removes
+  # the container and the config when done.
+  litellm:
+    profiles: [bench]
+    image: ghcr.io/berriai/litellm:v1.104.2@sha256:3d88bd757134a00e8c00237b85a021ab1f6d54abb9c1df750f411dbe7256a500
+    command:
+      - --config
+      - /etc/litellm/config.yaml
+      - --port
+      - "4000"
+      - --num_workers
+      - ${LITELLM_WORKERS:-4}
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    environment:
+      LITELLM_MASTER_KEY: ${KOSMOY_BENCH_LITELLM_MASTER_KEY:-sk-bench-not-configured}
+      KOSMOY_BENCH_PROVIDER_API_KEY: ${KOSMOY_BENCH_PROVIDER_API_KEY:-}
+      LITELLM_LOG: ERROR
+    volumes:
+      - ./.bench/litellm.yaml:/etc/litellm/config.yaml:ro
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${LITELLM_PORT:-4000}:4000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/readiness')"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+      start_period: 15s
+
+  # Official standalone Rust gateway, built from an immutable upstream revision.
+  # No Python host or fallback; upstream Dockerfile pins its build/runtime bases.
+  litellm-rust:
+    profiles: [bench]
+    image: kosmoy-zig-ai-gateway/litellm-rust:dd20bb0ae9bd
+    build:
+      context: https://github.com/BerriAI/litellm.git#dd20bb0ae9bd8f59ce4d34aadeac62c4cbda1b9f:litellm-rust
+      dockerfile: crates/gateway/Dockerfile
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    environment:
+      LITELLM_CONFIG: /etc/litellm/config.yaml
+      LITELLM_MASTER_KEY: ${KOSMOY_BENCH_LITELLM_MASTER_KEY:-sk-bench-not-configured}
+      OPENAI_LIKE_API_KEY: ${KOSMOY_BENCH_PROVIDER_API_KEY:-}
+      RUST_LOG: error
+      TOKIO_WORKER_THREADS: "4"
+    volumes:
+      - ./.bench/litellm-rust.yaml:/etc/litellm/config.yaml:ro
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${LITELLM_RUST_PORT:-4001}:4000"
+
+  # Bifrost (Maxim AI) for `make bench-vs-bifrost`: file-only mode, no database
+  # or log store, config written by scripts/bench.py into .bench/bifrost.json for
+  # the run and removed with the container when it ends. The provider key reaches
+  # it through the environment only.
+  bifrost:
+    profiles: [bench]
+    image: maximhq/bifrost:v2.2.6@sha256:d0b4708ace1aa175766f94afa715fd9bba3a1b56c1dc2afff15a21edf3ae4e2a
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    environment:
+      KOSMOY_BENCH_PROVIDER_API_KEY: ${KOSMOY_BENCH_PROVIDER_API_KEY:-}
+      LOG_LEVEL: error
+      BIFROST_SKIP_WRITE_CHECK: "1"
+    volumes:
+      - ./.bench/bifrost.json:/app/data/config.json:ro
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${BIFROST_PORT:-8090}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+      start_period: 10s
+
+  # Load generator for every bench target: wrk on the compose network, so the
+  # direct, gateway and proxy passes take the same path. scripts/bench.py runs
+  # it with `compose run` once per pass; nothing to publish or keep running.
+  wrk:
+    profiles: [bench]
+    image: kosmoy-zig-ai-gateway/wrk:local
+    build:
+      context: .
+      dockerfile: gateway/bench/Dockerfile
+    entrypoint: ["wrk"]
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+  # Mock upstream for `make bench-mock`: OpenAI chat completions, buffered and
+  # streamed, with deterministic bodies. The delays come from the base URL
+  # scripts/bench.py seeds (`/delay/<head_ms>/<chunk_ms>/v1`), so one container
+  # serves every profile. Only started under `--profile bench`; the run removes
+  # the container when done. Unauthenticated unless KOSMOY_BENCH_MOCK_API_KEY is
+  # set, and published on BIND_ADDRESS like every other service.
+  mock-provider:
+    profiles: [bench]
+    image: kosmoy-zig-ai-gateway/mock-provider:local
+    build:
+      context: .
+      dockerfile: mock-provider/Dockerfile
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    environment:
+      MOCK_PROVIDER_API_KEY: ${KOSMOY_BENCH_MOCK_API_KEY:-}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${MOCK_PROVIDER_PORT:-18080}:18080"
+    healthcheck:
+      test: ["CMD", "/mock-provider", "-healthcheck"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+volumes:
+  postgres-data:

@@ -1,0 +1,54 @@
+name: openapi
+
+# Re-exports the control-plane OpenAPI document and fails when the snapshot the
+# console commits (console/openapi/control-plane.json) differs from it. The
+# console workflow checks the generated SDK against that snapshot, so together
+# they pin the console to the control plane it ships with.
+#
+# Pull requests run this workflow directly; pushes to main and release tags run
+# it through main.yml.
+
+on:
+  pull_request:
+    paths:
+      - "control-plane/**"
+      - "console/openapi/**"
+      - ".github/workflows/openapi.yml"
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openapi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: uv version of the control-plane image
+        id: uv
+        working-directory: control-plane
+        run: |
+          version="$(sed -n 's|^FROM ghcr.io/astral-sh/uv:\([0-9][0-9.]*\).*|\1|p' Dockerfile)"
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: ${{ steps.uv.outputs.version }}
+          enable-cache: true
+          cache-dependency-glob: control-plane/uv.lock
+      - name: Export the OpenAPI document
+        working-directory: control-plane
+        run: uv run --frozen --no-dev python scripts/export_openapi.py ../console/openapi/control-plane.json
+      - name: Committed snapshot matches the control plane
+        run: |
+          if ! git diff --exit-code -- console/openapi/control-plane.json; then
+            echo "::error file=console/openapi/control-plane.json::The OpenAPI snapshot is out of date. Run 'make openapi' and commit the control-plane change, the snapshot and the regenerated console code together."
+            exit 1
+          fi

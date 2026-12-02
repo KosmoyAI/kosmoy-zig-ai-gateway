@@ -1,0 +1,21 @@
+{
+  "id": "chatcmpl-mock-buf-20",
+  "object": "chat.completion",
+  "created": 1700000000,
+  "model": "mock-v1",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1,
+    "completion_tokens": 20,
+    "total_tokens": 21
+  }
+}
