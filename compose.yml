@@ -170,7 +170,7 @@ services:
   # it through the environment only.
   bifrost:
     profiles: [bench]
-    image: maximhq/bifrost:v2.2.6@sha256:d0b4708ace1aa175766f94afa715fd9bba3a1b56c1dc2afff15a21edf3ae4e2a
+    image: maximhq/bifrost:v2.7.0@sha256:5d36913face05d0c55119846fd4bba12f1f7f973b8db40a9df8ff606aad01bfc
     ulimits:
       nofile:
         soft: 65536
