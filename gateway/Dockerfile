@@ -1,4 +1,4 @@
-FROM debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f AS build
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS build
 ARG TARGETARCH
 ARG ZIG_OPTIMIZE=ReleaseFast
 # SHA-256 of the official Zig 0.16.0 Linux tarballs: the `shasum` of the
@@ -23,7 +23,7 @@ WORKDIR /src
 COPY gateway/ .
 RUN zig build -Doptimize=${ZIG_OPTIMIZE} -Dcpu=baseline
 
-FROM debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends ca-certificates curl libcurl4t64 && rm -rf /var/lib/apt/lists/*
 COPY --from=build /src/zig-out/bin/kosmoy-gateway /usr/local/bin/kosmoy-gateway
 COPY LICENSE NOTICE /usr/share/licenses/kosmoy/
