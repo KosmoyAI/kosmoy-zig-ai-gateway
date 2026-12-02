@@ -114,7 +114,7 @@ services:
   # the container and the config when done.
   litellm:
     profiles: [bench]
-    image: ghcr.io/berriai/litellm:v1.104.2@sha256:3d88bd757134a00e8c00237b85a021ab1f6d54abb9c1df750f411dbe7256a500
+    image: ghcr.io/berriai/litellm:1.112.0@sha256:7e26f198655a9c3f5e920a3de3f99cb6a12d8e9ace2fa6259a95909f1f208dcd
     command:
       - --config
       - /etc/litellm/config.yaml
