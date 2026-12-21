@@ -1,0 +1,17 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials
+credentials.*
+secrets
+secrets.*
+.direnv
+.idea
+.vscode
+.zig-cache
+zig-out
+bench/results

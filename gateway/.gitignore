@@ -1,0 +1,47 @@
+# Zig build outputs
+.zig-cache/
+zig-out/
+zig-cache/
+zig-pkg/
+compile_commands.json
+
+# Benchmark results written by scripts/bench.py
+bench/results/
+
+# Local development state
+.devenv/
+.direnv/
+result
+result-*
+
+# Logs and runtime files
+*.log
+*.pid
+core
+core.*
+perf.data
+perf.data.old
+coverage/
+*.profraw
+*.profdata
+
+# Local environment overrides
+.env
+.env.*
+!.env.example
+
+# Credentials and certificates
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+
+# Editor and OS noise
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
