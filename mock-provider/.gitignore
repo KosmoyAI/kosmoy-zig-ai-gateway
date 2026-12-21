@@ -1,0 +1,7 @@
+# Native build and test output; the image builds the binary itself.
+/mock-provider
+*.test
+coverage.out
+.env
+.env.*
+!.env.example

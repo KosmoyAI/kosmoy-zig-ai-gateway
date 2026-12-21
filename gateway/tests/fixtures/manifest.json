@@ -1,0 +1,19 @@
+{
+  "fixture_manifest_v1": {
+    "anthropic_messages_response.json": "4d97075de78a56b9a6479b34283113d9cbb3fbb6eee876c5d0e166fa5ead994e",
+    "chat_completions_request.json": "a52af718a2a223c0a10f3930ff8197c0cabd4501e2b67427ffaba365bc478646",
+    "chat_completions_response.json": "18dd1dc38b7e3487fcc81cc8418028764d060aa1224e9dc64c64deb194a92513",
+    "chat_completions_sse_body.json": "b4327a7d805802dc4c6ed52e1d834d6ee9f5d19d27e9d5799895b2f91530428a",
+    "mcp_error_404.json": "da876e4dbb4719f2cd8a579b7b37bfa4278c3c20266de582fcdf3714fc0501d5",
+    "mcp_initialize_buffered_response.json": "ba8d0a61993363cd54fd8fc4df2224d70bf9f418e191fe1de4c7130b6f276b8e",
+    "mcp_initialize_request.json": "42083fb86b9a6252b3d6413e03cfdf1eb06f13cbceda82c1049c4f107d48afb3",
+    "mcp_initialize_sse_body.json": "0fbcbe6bec3ee468ae0d1ab011065321c2ce286c39b70b79b41ad4f56a927da8",
+    "mcp_session_headers.json": "2cd93b1e6aafe5f1de9da6168bfc7656cfb7016265a6f4a3e668d9e01955124e",
+    "mcp_tools_call_buffered_response.json": "8b85f0c1a2f03b9c1b552291abc278e92381159485c577fc5230dceeed37af1b",
+    "mcp_tools_call_request.json": "7cb8a0d72ed741aa781aa05d79972314484003c9b91bd03a36e3d29f95b00b06",
+    "mcp_tools_call_sse_body.json": "8447b7bb5939b1213aec7c560309c4be0cbf03084e8440e751ff1d0bc6579ab8",
+    "mcp_tools_list_buffered_response.json": "92673c2152501880d3092bb0cf1fed369484b9463498db02d08034a92ff4eeb0",
+    "mcp_tools_list_request.json": "96a614424fd98540dcc2035f9a1b922f6988699d956fc3679dc267bccdc7bf62",
+    "mcp_tools_list_sse_body.json": "539be99d967c0b76dd3ae7b014528366e22ecafbbbe9a435e4e23f2399eda14f"
+  }
+}

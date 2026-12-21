@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "revision": 1,
+  "providers": [
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "kind": "openai",
+      "config": {
+        "api_key": "sk-replace-with-your-key",
+        "base_url": "https://api.openai.com/v1"
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "gpt-4o-mini",
+      "name": "gpt-4o-mini",
+      "remotes": [
+        {
+          "id": "openai-gpt-4o-mini",
+          "provider_account_id": "openai",
+          "upstream_model": "gpt-4o-mini",
+          "position": 0,
+          "api_surface": "openai_chat",
+          "usage_dialect": "openai_chat.v1",
+          "pricing_calculator": "openai_chat.v1"
+        }
+      ]
+    }
+  ],
+  "mcp_servers": [],
+  "gateways": [
+    {
+      "id": "local",
+      "name": "Local",
+      "model_ids": ["gpt-4o-mini"],
+      "mcp_server_ids": [],
+      "credentials": [
+        { "id": "local-key-1", "token_subject": "local-key-1" }
+      ]
+    }
+  ]
+}

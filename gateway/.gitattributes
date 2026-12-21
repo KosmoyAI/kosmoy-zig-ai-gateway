@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+*.zig text eol=lf
+*.zon text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+*.nix text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.py text eol=lf
+*.lua text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary

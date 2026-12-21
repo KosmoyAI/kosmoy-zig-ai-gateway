@@ -1,0 +1,3 @@
+{
+  "sse_body": "event: message\ndata: {\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"echo:hello\"}],\"isError\":false}}\n\n"
+}

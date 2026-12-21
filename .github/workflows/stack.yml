@@ -1,0 +1,90 @@
+name: stack
+
+# Builds every image from source, boots the compose stack and checks that every
+# service answers. Runs on every push to main, and on pull requests that touch
+# a component or the stack files.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "gateway/**"
+      - "control-plane/**"
+      - "console/**"
+      - "mock-provider/**"
+      - "postgres/**"
+      - "scripts/**"
+      - "compose.yml"
+      - "compose.bench-compare.yml"
+      - "compose.dev.yml"
+      - "Makefile"
+      - ".dockerignore"
+      - "LICENSE"
+      - "NOTICE"
+      - ".env.example"
+      - ".github/workflows/stack.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stack-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Generate .env
+        run: ./scripts/gen-env.sh
+      - name: Validate compose files and scripts
+        run: |
+          make check
+          docker compose -f compose.yml -f compose.bench-compare.yml --profile bench config --quiet
+      - name: Build images from source, the bench mock provider included
+        run: docker compose --profile bench build
+      - name: Start the stack
+        run: docker compose up -d --build --wait
+      - name: Endpoints answer
+        run: |
+          curl -fsS http://127.0.0.1:8081/health/ready
+          curl -fsS http://127.0.0.1:8080/status
+          curl -fsS -o /dev/null http://127.0.0.1:3000/login
+      - name: Configuration-free comparison benchmark smoke
+        env:
+          KOSMOY_BENCH_UPSTREAM: mock
+          KOSMOY_BENCH_COMPARE: litellm,bifrost
+          KOSMOY_BENCH_THREADS: "2"
+          KOSMOY_BENCH_CONNECTIONS: "8"
+          KOSMOY_BENCH_DURATION: 3s
+          KOSMOY_BENCH_WARMUP: 1s
+          KOSMOY_BENCH_USAGE_WAIT: 1s
+        run: python3 scripts/bench.py
+      - name: Streaming and custom mock credential smoke
+        env:
+          KOSMOY_BENCH_UPSTREAM: mock
+          KOSMOY_BENCH_COMPARE: litellm,bifrost
+          KOSMOY_BENCH_MOCK_API_KEY: ci-mock-fixture-only
+          KOSMOY_BENCH_STREAM: "true"
+          KOSMOY_BENCH_MAX_TOKENS: "16"
+          KOSMOY_BENCH_MOCK_HEAD_MS: "10"
+          KOSMOY_BENCH_MOCK_CHUNK_MS: "10"
+          KOSMOY_BENCH_THREADS: "2"
+          KOSMOY_BENCH_CONNECTIONS: "8"
+          KOSMOY_BENCH_DURATION: 3s
+          KOSMOY_BENCH_WARMUP: 1s
+          KOSMOY_BENCH_USAGE_WAIT: 1s
+        run: python3 scripts/bench.py
+      - name: Logs on failure
+        if: failure()
+        run: |
+          docker compose ps
+          docker compose logs --no-color --tail=200
+      - name: Tear down
+        if: always()
+        run: docker compose down --volumes --remove-orphans

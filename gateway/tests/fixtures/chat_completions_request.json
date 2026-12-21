@@ -1,0 +1,10 @@
+{
+  "model": "mock-v1",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Say OK."
+    }
+  ],
+  "stream": false
+}

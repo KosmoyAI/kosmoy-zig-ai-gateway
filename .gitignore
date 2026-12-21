@@ -1,0 +1,21 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+/standalone/
+
+# Nix / direnv state
+.direnv/
+.devenv/
+
+# Python caches
+__pycache__/
+
+# Generated benchmark config
+.bench/
+
+# Local outputs
+dist/
+
+# Local agent state
+.claude/

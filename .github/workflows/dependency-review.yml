@@ -1,0 +1,22 @@
+name: dependency-review
+
+# Fails a pull request that adds or upgrades to a dependency with a known
+# vulnerability, from the dependency graph's diff of the base and head commits
+# (npm, Python, Go modules, GitHub Actions and Docker manifests).
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  review:
+    # Code scanning, dependency review and Scorecard uploads need GitHub Code
+    # Security, which a private repository does not have; skip until public.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0

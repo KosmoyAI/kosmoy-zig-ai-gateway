@@ -1,0 +1,39 @@
+name: gateway
+
+# Pull requests run this workflow directly; pushes to main and release tags run
+# it through main.yml.
+
+on:
+  pull_request:
+    paths: ["gateway/**", ".github/workflows/gateway.yml"]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gateway-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: gateway
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: 0.16.0
+      - name: Install libcurl headers
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libcurl4-openssl-dev pkg-config
+      - name: Formatting gate
+        run: zig fmt --check src tests build.zig
+      - name: Test suite
+        run: zig build test -Doptimize=ReleaseFast -Dslow-tests
+      - name: Release build
+        run: zig build -Doptimize=ReleaseFast
