@@ -22,7 +22,7 @@ published bundles to verify what was measured.
 | [October 14, 2026](../gateway/bench/published/2026-10-14-comparisons/README.md) | Three accepted four-target profiles, a rejected higher-concurrency attempt and the original harness files that later changed |
 
 `SOURCE_SHA256SUMS` identifies measured inputs relative to the repository
-root. `SHA256SUMS` covers the files in each bundle. The older bundle retains
+root. `SHA256SUMS` covers the files in each bundle. Both bundles retain
 superseded inputs in `measured-inputs/`. The manifests do not guarantee
 bit-for-bit reproduction of container images, or the same performance on a
 different host.
