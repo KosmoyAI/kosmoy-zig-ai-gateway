@@ -6,7 +6,7 @@
 04038b6f7229c84130b96a95c11dd8a01bff052c752f1449d2577549c9cc12b4  console/src/lib/api/limits.ts
 0613fdd0cd0f2a61787def85d56f564fe6e2ea5f77c1377e9ec2cfc6d77129fe  control-plane/alembic/versions/0004_drop_usage_rollups.py
 06a0d647b9821a1390e463098241b8e8799eaf2da351204ae5b707d4d1e49650  control-plane/src/kosmoy_control_plane/db/models/__init__.py
-06a17ee80088ba3b70b05fe2f83a0d15fad50744a69c54cb6c88cf7ecb98e28b  control-plane/tests/test_signing_secrets.py
+06a17ee80088ba3b70b05fe2f83a0d15fad50744a69c54cb6c88cf7ecb98e28b  gateway/bench/published/2026-10-14-comparisons/measured-inputs/control-plane/tests/test_signing_secrets.py
 06fde4e44c9318da7e8d4b939b340669de820937c85259388e977e834c601d77  console/src/lib/api/generated/@tanstack/react-query.gen.ts
 076d1e5f312f0619d16dd112f09eae0590b405d83c5f53595fe738bf3d5554e6  console/src/components/ui/Status.tsx
 097c75f6e269c6c8680641091832a69b38e8828e8ee8465318d32a177593330f  console/src/lib/api/generated/core/params.gen.ts

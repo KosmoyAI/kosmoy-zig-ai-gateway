@@ -6,7 +6,7 @@ absence of vulnerabilities. Run `npm audit --omit=dev` in `console/` and scan
 the Python lockfile and final images before publishing a release.
 
 The console uses pinned Next/React versions and targeted overrides for sharp,
-source-map-js and js-yaml. Docker base and comparison images are digest-pinned;
+source-map-js, js-yaml, cross-spawn and semver. Docker base and comparison images are digest-pinned;
 OS package installation still resolves current distribution repositories, so
 record the final built image IDs rather than claiming bit-for-bit rebuilds.
 

@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from typing import Any
 from uuid import uuid4
 
 import httpx
@@ -76,7 +77,7 @@ async def test_the_gateway_secret_cannot_mint_administrator_sessions(
 
 
 def test_equal_signing_secrets_are_rejected(integration_settings: Settings) -> None:
-    values = integration_settings.model_dump() | {
+    values: dict[str, Any] = integration_settings.model_dump() | {
         "gateway_key_secret": integration_settings.jwt_secret
     }
 

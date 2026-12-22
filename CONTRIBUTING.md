@@ -36,7 +36,7 @@ Native toolchains per component:
 |---|---|---|
 | `gateway/` | Zig 0.16.0, libcurl headers, pkg-config | `cd gateway && direnv allow` (Nix + devenv) or `nix develop ./gateway` |
 | `control-plane/` | Python 3.12, [uv](https://docs.astral.sh/uv/) | `uv sync --frozen` |
-| `console/` | Node.js 22 | `npm ci` |
+| `console/` | Node.js 26 | `npm ci` |
 | `mock-provider/` | Go 1.27 (Docker builds it; `nix shell nixpkgs#go` for native work) | none, standard library only |
 
 To work on the gateway without the rest of the stack, run it from a snapshot

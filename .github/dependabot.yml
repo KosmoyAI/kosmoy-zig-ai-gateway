@@ -14,6 +14,11 @@ updates:
       console-minor-patch:
         patterns: ["*"]
         update-types: [minor, patch]
+    # TypeScript 7 breaks the API client generator and typescript-eslint. Drop
+    # this rule when both support it.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: uv
     directory: /control-plane
     schedule:
@@ -26,9 +31,13 @@ updates:
     directories: [/gateway, /control-plane, /console, /mock-provider, /gateway/bench]
     schedule:
       interval: weekly
-  # compose.yml and compose.dev.yml: PostgreSQL and the LiteLLM and Bifrost
-  # benchmark proxies.
+  # compose.yml and compose.dev.yml: PostgreSQL. The LiteLLM and Bifrost
+  # benchmark proxies stay at the versions the published comparison measured;
+  # change them together with a new benchmark run.
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: berriai/litellm
+      - dependency-name: maximhq/bifrost
