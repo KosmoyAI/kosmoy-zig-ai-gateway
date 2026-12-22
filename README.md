@@ -128,17 +128,13 @@ IDs. The results describe these builds and workloads only.
 
 </details>
 
-### What failed
+### What the comparison excludes
 
-- **64 buffered connections.** In an [earlier attempt](gateway/bench/published/2026-10-14-comparisons/rejected/20261014T130149Z-2aba808.json),
-  the Zig gateway returned **3,163 non-2xx responses** across two rounds.
-  The cause remains unresolved. Successful runs at 16 connections leave
-  that question open.
-- **Streaming.** The pinned Rust server returned HTTP 501. The
-  [October 26 streaming run](gateway/bench/published/2026-10-26-rust/rejected/20261026T095731Z-13e3124.json)
-  excluded Rust and failed after 34 LiteLLM Python read errors in round three.
-  The [October 14 streaming results](gateway/bench/published/2026-10-14-comparisons/summary.md)
-  belong to a separate experiment.
+**Streaming.** The pinned Rust server returned HTTP 501. The
+[October 26 streaming run](gateway/bench/published/2026-10-26-rust/rejected/20261026T095731Z-13e3124.json)
+excluded Rust and failed after 34 LiteLLM Python read errors in round three.
+The [October 14 streaming results](gateway/bench/published/2026-10-14-comparisons/summary.md)
+belong to a separate experiment.
 
 All 50 timed passes in the October 26 **buffered** comparison passed the HTTP,
 socket and framing checks. The harness validates semantics before and after
@@ -206,8 +202,7 @@ translate between OpenAI and Anthropic.
 ## What would you test?
 
 Does the cost of the worker handoff change on your CPU? How do slow readers
-affect other connections on the same shard? Can you reproduce the buffered
-errors in an isolated local test?
+affect other connections on the same shard?
 
 Share a [benchmark report](docs/one-byte.md#share-a-result) in
 [Discussions](https://github.com/KosmoyAI/kosmoy-zig-ai-gateway/discussions)

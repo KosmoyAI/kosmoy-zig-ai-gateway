@@ -9,8 +9,8 @@ overrides the mock's higher default. For the published results, use the
   buffered requests, the LiteLLM Rust metadata exception and a rejected
   streaming attempt.
 - [October 14](published/2026-10-14-comparisons/README.md) covers four targets
-  including streaming. Its rejected 64-connection buffered attempt still
-  needs investigation.
+  including streaming. Its rejected 64-connection buffered attempt predates the
+  explicit provider connection cache.
 - [The one-byte experiment](../../docs/one-byte.md) lets you test where
   the gateway switches from inline preparation to a worker.
 

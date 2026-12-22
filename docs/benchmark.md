@@ -18,7 +18,7 @@ mock as a control.
 | Evidence | What passed | What was excluded |
 | --- | --- | --- |
 | [October 26](../gateway/bench/published/2026-10-26-rust/summary.md) · [Raw files](../gateway/bench/published/2026-10-26-rust/) | 50 buffered passes across direct, Zig, LiteLLM Python, LiteLLM Rust and Bifrost | The four-target streaming attempt recorded 34 LiteLLM Python read errors in round three. The pinned Rust server returned HTTP 501 for streaming and was excluded from that attempt. |
-| [October 14](../gateway/bench/published/2026-10-14-comparisons/summary.md) · [Raw files](../gateway/bench/published/2026-10-14-comparisons/) | 48 passes across four targets, including the delayed stream | An earlier 64-connection buffered attempt recorded 3,163 non-2xx responses from the Zig gateway across its first two rounds. The cause remains open. |
+| [October 14](../gateway/bench/published/2026-10-14-comparisons/summary.md) · [Raw files](../gateway/bench/published/2026-10-14-comparisons/) | 48 passes across four targets, including the delayed stream | An earlier 64-connection buffered attempt recorded 3,163 non-2xx responses from the Zig gateway across its first two rounds. That run is excluded and its raw file is kept. The current source sets an explicit [provider connection cache](../gateway/docs/architecture/upstream-transport.md#connection-reuse-and-header-caching); the published runs predate it. |
 
 Treat each profile separately. On October 26 the large run was resumed
 after the streaming failure. Locally built images have different IDs between

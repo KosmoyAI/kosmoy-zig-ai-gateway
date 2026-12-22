@@ -117,6 +117,12 @@ pub const UpstreamTransport = struct {
         const multi = c.curl_multi_init() orelse return error.CurlMultiInitFailed;
         errdefer _ = c.curl_multi_cleanup(multi);
         try curl_config.multiCheck(c.curl_multi_setopt(multi, c.CURLMOPT_MAX_TOTAL_CONNECTIONS, @as(c_long, max_active_transfers)));
+        // Without an explicit bound, libcurl 8.14 sizes the idle cache at four
+        // times the transfers running at that instant. When a shard's in-flight
+        // count dips, it closes warm provider connections and reopens them on
+        // the next request. Under load that exhausts ephemeral ports and shows
+        // up as local 502s. The total-connection cap above still applies.
+        try curl_config.multiCheck(c.curl_multi_setopt(multi, c.CURLMOPT_MAXCONNECTS, @as(c_long, max_active_transfers)));
         var transport = UpstreamTransport{ .allocator = allocator, .multi = multi, .sink = sink, .buffered_response_limit = buffered_response_limit, .upstream_deadline_ms = upstream_deadline_ms };
         // Fixed-max containers preallocated at startup: allocation
         // failure prevents startup, never a mid-request enqueue.

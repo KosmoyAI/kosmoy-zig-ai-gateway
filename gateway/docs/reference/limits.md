@@ -47,6 +47,7 @@ Only the provider usage subtree is emitted; request/response bodies, provider se
 | 64 MiB | Queued output per downstream connection |
 | 256 MiB | Queued output or retained read capacity per serving shard |
 | 512 | Active upstream transfers per shard |
+| 512 | Open provider connections per shard, and idle provider connections retained for reuse |
 | 256 MiB | Buffered non-streaming response capacity per shard |
 | 32 MiB | Decoded response bytes per transfer |
 | 16 KiB | One streaming callback fragment |

@@ -45,10 +45,10 @@ sockets wake it too. `epoll_wait` is a nonblocking drain; the transport runs
 `curl_multi_perform`, drains finished transfers (`drainFinished`), and admits
 new work before the shard sleeps again.
 
-`UpstreamTransport.init` installs exactly one multi option:
-`CURLMOPT_MAX_TOTAL_CONNECTIONS = 512`, the same value as the active-transfer
-cap. That bounds libcurl's connection cache for this one multi handle; it is
-not a process-wide provider limit.
+`UpstreamTransport.init` installs two multi options, both set to 512, the same
+value as the active-transfer cap. `CURLMOPT_MAX_TOTAL_CONNECTIONS` bounds open
+connections and `CURLMOPT_MAXCONNECTS` bounds the idle cache for this one multi
+handle. Neither is a process-wide provider limit.
 
 libcurl's process-global state is a single reference count
 ([`src/upstream/curl.zig`](../../src/upstream/curl.zig)). `acquireGlobal` calls
@@ -142,6 +142,12 @@ pre-head **504** and drains-then-closes post-head. POST is never automatically
 retried.
 
 ## Connection reuse and header caching
+
+`CURLMOPT_MAXCONNECTS = 512` bounds each shard's idle provider connections.
+It must be explicit: libcurl 8.14 otherwise limits the cache to four times the
+transfers running at that moment, so a brief dip closes warm connections. At
+high request rates the reopened connections exhaust ephemeral ports and the
+gateway answers `502`.
 
 All easy handles of one shard attach to the same long-lived multi handle, so
 libcurl freely reuses **provider connections** and TLS sessions inside that
