@@ -18,7 +18,7 @@ mock as a control.
 | Evidence | What passed | What was excluded |
 | --- | --- | --- |
 | [October 26](../gateway/bench/published/2026-10-26-rust/summary.md) · [Raw files](../gateway/bench/published/2026-10-26-rust/) | 50 buffered passes across direct, Zig, LiteLLM Python, LiteLLM Rust and Bifrost | The four-target streaming attempt recorded 34 LiteLLM Python read errors in round three. The pinned Rust server returned HTTP 501 for streaming and was excluded from that attempt. |
-| [October 14](../gateway/bench/published/2026-10-14-comparisons/summary.md) · [Raw files](../gateway/bench/published/2026-10-14-comparisons/) | 48 passes across four targets, including the delayed stream | An earlier 64-connection buffered attempt recorded 3,163 non-2xx responses from the Zig gateway across its first two rounds. That run is excluded and its raw file is kept. The failure has since been [reproduced and fixed](#the-64-connection-failure). |
+| [October 14](../gateway/bench/published/2026-10-14-comparisons/summary.md) · [Raw files](../gateway/bench/published/2026-10-14-comparisons/) | 48 passes across four targets, including the delayed stream | An earlier 64-connection buffered attempt recorded 3,163 non-2xx responses from the Zig gateway across its first two rounds. That run is excluded and its raw file is kept. The current source sets an explicit [provider connection cache](../gateway/docs/architecture/upstream-transport.md#connection-reuse-and-header-caching); the published runs predate it. |
 
 Treat each profile separately. On October 26 the large run was resumed
 after the streaming failure. Locally built images have different IDs between
@@ -26,29 +26,6 @@ the two buffered runs. The source revision and pinned external images match.
 The October 14 bundle preserves its original harness in
 [`measured-inputs/`](../gateway/bench/published/2026-10-14-comparisons/measured-inputs/).
 The current scripts support the Rust exception described below.
-
-### The 64-connection failure
-
-The gateway closed and reopened provider connections until the host ran out
-of ephemeral ports, then answered `502`. The current source keeps those
-connections open with an explicit
-[provider connection cache](../gateway/docs/architecture/upstream-transport.md#connection-reuse-and-header-caching).
-
-On December 22, 2026 we ran the gateway's part of that workload on a four-CPU
-cloud VM, with four 60-second rounds for each version. Connection counts
-include the warm-up passes.
-
-| Gateway | Requests | `502` responses | New outbound connections |
-| --- | ---: | ---: | ---: |
-| Before the fix | 1,701,151 | 78,983 | 142,084 |
-| After the fix | 4,866,816 | 0 | 532 |
-
-The old version also stopped failing when the kernel was allowed to reuse
-the blocked ports (`net.ipv4.tcp_tw_reuse=1`). The October run did not record
-status codes, so this reproduces its failure but cannot prove that every one of
-its errors had this cause. The published October results all predate the fix.
-Use `KOSMOY_BENCH_CONNECTIONS=64 KOSMOY_BENCH_DURATION=60s make bench-mock` to
-try it on your machine.
 
 ## Five-target buffered comparison
 

@@ -95,9 +95,6 @@ isolates the effect of crossing the 8 KiB threshold. Each used 16 connections,
 warm-up per pass. Each proxy had a four-CPU quota and 4 GiB of memory on a
 shared host without CPU isolation.
 
-The gateway now reuses provider connections better than it did in these runs.
-The numbers describe the October build. See [what changed](docs/benchmark.md#the-64-connection-failure).
-
 [Per-round ranges and latency](gateway/bench/published/2026-10-26-rust/summary.md) ·
 [Raw data and checksums](gateway/bench/published/2026-10-26-rust/README.md) ·
 [Method and versions](docs/benchmark.md)
