@@ -23,7 +23,9 @@ published bundles to verify what was measured.
 
 `SOURCE_SHA256SUMS` identifies measured inputs relative to the repository
 root. `SHA256SUMS` covers the files in each bundle. Both bundles retain
-superseded inputs in `measured-inputs/`. The manifests do not guarantee
+superseded inputs in `measured-inputs/`, including the dependency files of the
+measured builds. Files ending in `.measured` have an added suffix so that
+dependency scanners skip them; remove it to rebuild. The manifests do not guarantee
 bit-for-bit reproduction of container images, or the same performance on a
 different host.
 
